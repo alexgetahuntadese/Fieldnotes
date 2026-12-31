@@ -59,7 +59,12 @@ router.post('/draft', async (req, res, next) => {
     for (const key of ['skills', 'fitNotes', 'questions']) draft[key] = Array.isArray(draft[key]) ? draft[key].filter(x => typeof x === 'string').slice(0, 12).map(x => x.slice(0, 240)) : [];
     draft.sourceUrl = jobUrl;
     res.json(draft);
-  } catch (error) { if (error instanceof SyntaxError) return res.status(502).json({ error: 'AI returned an unreadable draft. Please try again.' }); next(error); }
+  } catch (error) {
+    if (error instanceof SyntaxError) return res.status(502).json({ error: 'AI returned an unreadable draft. Please try again.' });
+    if (error.status === 401 || error.code === 'invalid_api_key') return res.status(503).json({ error: 'OpenAI rejected the configured API key. Replace OPENAI_API_KEY in the Vercel Production settings with a valid OpenAI key, then redeploy.' });
+    if (error.status === 429) return res.status(503).json({ error: 'OpenAI is not accepting requests right now. Check the key’s project access and billing, then try again.' });
+    next(error);
+  }
 });
 
 export default router;
