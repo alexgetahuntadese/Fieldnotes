@@ -5,6 +5,9 @@
   "functions": {
     "api/[...path].js": {
       "maxDuration": 30
+    },
+    "api/application/draft.js": {
+      "maxDuration": 30
     }
   }
 }
