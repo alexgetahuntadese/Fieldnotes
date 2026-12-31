@@ -1,46 +1,39 @@
-# Fieldnotes — MERN + AI Knowledge Workspace
+# Fieldnotes Jobs
 
-A portfolio project for demonstrating full-stack product work and grounded AI answers. Fieldnotes collects project notes and gives users a simple workspace assistant that retrieves relevant notes before answering.
+Fieldnotes Jobs is a job search and application tracker built with React, Express, and MongoDB. Search and filter opportunities, save roles to a shortlist, open the employer's posting to apply, and track your progress through application stages.
+
+The app includes clearly marked sample listings for preview. They are placeholders, not live openings. Users can add their own listings with a link to the employer's application page. Applications are submitted on the employer's site; Fieldnotes keeps the search organized and tracks progress.
 
 ## Features
 
-- Responsive React dashboard with workspace navigation, project activity, note search, and assistant chat.
-- Express REST endpoints to list and create notes, plus a health endpoint.
-- MongoDB/Mongoose document model with input validation and timestamps.
-- Retrieval-assisted LLM answers: rank relevant notes, pass only those notes to the model, request citations, and bound the response size.
-- Local lexical retrieval fallback when no OpenAI key is configured. The frontend also includes a small in-memory preview if the API is offline.
-- API key stays on the server; it is never bundled into the browser.
+- Search listings by title, company, location, and skills
+- Filter roles by remote, hybrid, and on-site work style
+- Save jobs and move them through applied, interview, and offer stages
+- Add a role and its external application link
+- Persist jobs in MongoDB when configured, with a local browser preview fallback
+- Deploy as a Vite app with Express API routes on Vercel
 
 ## Run locally
 
-1. Install Node.js 20 or newer and MongoDB (local or Atlas).
-2. Copy `.env.example` to `.env` and set `MONGODB_URI`. `OPENAI_API_KEY` is optional for local search; add one to enable generated answers.
-3. Install and launch:
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-   ```sh
-   npm install
-   npm run dev
-   ```
+The app runs at `http://localhost:5173`. During local development the server starts a temporary MongoDB instance if `MONGODB_URI` is not set.
 
-4. Open `http://localhost:5173`.
+## Environment variables
 
-The Vite dev server proxies `/api` calls to Express at port 5000. To build the frontend, run `npm run build`. Deploy the static `dist` app and Express API separately, set the environment variables, and configure your host to route `/api` to the API service.
+- `MONGODB_URI` — MongoDB connection string. Add it as a Vercel Secret for the Production environment.
+- `OPENAI_API_KEY` and `OPENAI_MODEL` — optional AI configuration retained for future job-fit and writing tools.
+- `CLIENT_ORIGIN` — local client origin for Express CORS.
 
 ## API
 
-| Method | Route | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | API and database status |
-| GET | `/api/documents` | Recent notes |
-| POST | `/api/documents` | Create a note (`title`, `content`, optional `project`, `type`) |
-| POST | `/api/ai/ask` | Answer a question from retrieved notes (`question`) |
+- `GET /api/health` — API and database state
+- `GET /api/jobs?q=&type=&stage=` — list jobs with optional filters
+- `POST /api/jobs` — add a job to the tracker
+- `PATCH /api/jobs/:id` — update its application stage
 
-## AI and retrieval notes
-
-This starter uses a transparent lexical ranking pass before the LLM call so the first version works without embeddings infrastructure. It is a practical MVP, not semantic retrieval. A strong next iteration is chunked note ingestion plus OpenAI embeddings and MongoDB Atlas Vector Search, with a lexical fallback, retrieval evaluation examples, and token/cost logging. The system prompt constrains answers to retrieved sources and treats note contents as untrusted text.
-
-## Portfolio walkthrough
-
-Describe the end-to-end flow: React sends a question to Express; the API validates it, retrieves the best note matches, and either returns a local grounded excerpt or asks the LLM to answer from those sources. Talk through why the API key stays server-side, why answers show sources, and how you would evaluate retrieval quality before introducing vector search.
-
-**Before sharing:** add your own name and project screenshots, connect a real MongoDB database and AI key, deploy it, then replace this README's demo details with your actual implementation notes and live links. Don't describe the sample notes or deployment as your personal production work until you have built and verified those parts.
+The public Vercel app does not scrape job boards or submit applications for you. Connect a live job source before treating listings as current; the Apply button opens each listing's external URL.

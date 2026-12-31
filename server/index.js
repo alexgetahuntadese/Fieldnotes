@@ -6,6 +6,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { connectDatabase } from './db.js';
 import documents from './routes/documents.js';
 import ai from './routes/ai.js';
+import jobs from './routes/jobs.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
@@ -14,6 +15,7 @@ app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '32kb' }));
 app.get('/api/health', (_req, res) => res.json({ ok: true, database: mongoose.connection.readyState === 1 ? 'connected' : 'preview' }));
 app.use('/api/documents', documents);
+app.use('/api/jobs', jobs);
 app.use('/api/ai', ai);
 app.use((error, _req, res, _next) => {
   console.error(error.message);
