@@ -7,6 +7,7 @@ import { connectDatabase } from './db.js';
 import documents from './routes/documents.js';
 import ai from './routes/ai.js';
 import jobs from './routes/jobs.js';
+import application from './routes/application.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
@@ -17,6 +18,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, database: mongoose.co
 app.use('/api/documents', documents);
 app.use('/api/jobs', jobs);
 app.use('/api/ai', ai);
+app.use('/api/application', application);
 app.use((error, _req, res, _next) => {
   console.error(error.message);
   const status = error.name === 'ValidationError' ? 400 : 500;
